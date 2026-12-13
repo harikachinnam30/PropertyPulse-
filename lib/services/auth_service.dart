@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -20,8 +19,7 @@ class AuthService {
       throw ArgumentError('Invalid user role');
     }
 
-    final credential =
-        await _auth.createUserWithEmailAndPassword(
+    final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -39,10 +37,7 @@ class AuthService {
     });
   }
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
@@ -53,8 +48,7 @@ class AuthService {
     await _auth.signOut();
   }
 
-  Future<DocumentSnapshot<Map<String, dynamic>>>
-      getProfile(String uid) {
+  Future<DocumentSnapshot<Map<String, dynamic>>> getProfile(String uid) {
     return _db.collection('users').doc(uid).get();
   }
 }

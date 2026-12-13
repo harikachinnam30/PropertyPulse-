@@ -4,20 +4,95 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    match /users/{userId} {
+    function signedIn() {
+      return request.auth != null;
+    }
 
-      allow read: if request.auth != null
+    function isSeller() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.role == 'seller';
+    }
+
+    function validProperty(data) {
+      return data.keys().hasAll([
+          'sellerId', 'title', 'description', 'city',
+          'address', 'type', 'price', 'bedrooms',
+          'bathrooms', 'area', 'amenities',
+          'imageUrls', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sellerId', 'title', 'description', 'city',
+          'address', 'type', 'price', 'bedrooms',
+          'bathrooms', 'area', 'amenities',
+          'imageUrls', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.sellerId is string
+        && data.title is string
+        && data.title.size() >= 3
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 5000
+        && data.city is string
+        && data.city.size() > 0
+        && data.address is string
+        && data.type in [
+          'House', 'Apartment', 'Condo', 'Townhouse'
+        ]
+        && data.price is number
+        && data.price > 0
+        && data.area is number
+        && data.area > 0
+        && data.bedrooms is int
+        && data.bedrooms >= 0
+        && data.bathrooms is int
+        && data.bathrooms >= 0
+        && data.amenities is list
+        && data.amenities.size() <= 20
+        && data.imageUrls is list
+        && data.imageUrls.size() <= 10
+        && data.status in [
+          'draft', 'published', 'archived'
+        ];
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn()
         && request.auth.uid == userId;
 
-      allow create: if request.auth != null
+      allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.role in ['buyer', 'seller'];
 
-      allow update: if request.auth != null
+      allow update: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    match /properties/{propertyId} {
+
+      allow read: if signedIn()
+        && (
+          resource.data.status == 'published'
+          || resource.data.sellerId == request.auth.uid
+        );
+
+      allow create: if isSeller()
+        && request.resource.data.sellerId == request.auth.uid
+        && validProperty(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSeller()
+        && resource.data.sellerId == request.auth.uid
+        && request.resource.data.sellerId == resource.data.sellerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && validProperty(request.resource.data);
 
       allow delete: if false;
     }
