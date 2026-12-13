@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "659365929069",
+    "project_id": "propertypulse-8d98d",
+    "storage_bucket": "propertypulse-8d98d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:659365929069:android:e52fd693fc1a3883ce5f64",
+        "android_client_info": {
+          "package_name": "com.example.property_pulse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCV57lQswu9KAS_esjFchg2LT5cnOszj2I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
