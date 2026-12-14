@@ -46,3 +46,29 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Python environment
+ml_env/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Build artifacts
+build/
+.dart_tool/
+*.apk
+*.zip
+
+# Sensitive credentials
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+*serviceAccount*.json
+*service-account*.json
+
+# Temporary files
+*.bak
+valuation_error.txt

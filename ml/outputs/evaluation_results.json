@@ -1,0 +1,56 @@
+{
+  "dataset": "Ames Housing - OpenML 42165",
+  "location": "Ames, Iowa, USA",
+  "total_samples": 1460,
+  "training_years": "2006-2008",
+  "validation_year": 2009,
+  "test_year": 2010,
+  "training_samples": 947,
+  "validation_samples": 338,
+  "test_samples": 175,
+  "features": [
+    "grlivarea",
+    "bedroomabvgr",
+    "fullbath"
+  ],
+  "selected_model": "Random Forest",
+  "validation_metrics": {
+    "Linear Regression": {
+      "MAE": 38364.73604080098,
+      "RMSE": 53692.7618221997,
+      "R2": 0.5579776877183111,
+      "MAPE": 25.275829667547463
+    },
+    "Random Forest": {
+      "MAE": 37066.493731639835,
+      "RMSE": 53592.453872617916,
+      "R2": 0.5596277028866514,
+      "MAPE": 23.42308135892333
+    }
+  },
+  "test_metrics": {
+    "Linear Regression": {
+      "MAE": 36208.98532248224,
+      "RMSE": 51345.872779616075,
+      "R2": 0.5903301867784128,
+      "MAPE": 23.45614311885763
+    },
+    "Random Forest": {
+      "MAE": 34498.66452889629,
+      "RMSE": 48205.684716666336,
+      "R2": 0.6389067293131326,
+      "MAPE": 21.330663662755615
+    }
+  },
+  "mae_improvement_percent": 4.723470647833936,
+  "target_interval_coverage": 90,
+  "observed_test_coverage": 92.57142857142857,
+  "interval_radius": 85397.4262623557,
+  "limitations": [
+    "Historical sales from Ames, Iowa only.",
+    "Not suitable for current nationwide valuations.",
+    "Limited to three property features.",
+    "Prediction intervals may be affected by temporal drift.",
+    "Demographic proxy fairness has not been established."
+  ]
+}

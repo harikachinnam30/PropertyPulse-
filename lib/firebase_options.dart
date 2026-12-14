@@ -57,22 +57,24 @@ class DefaultFirebaseOptions {
     projectId: 'propertypulse-8d98d',
     storageBucket: 'propertypulse-8d98d.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCf7uiO86n5lydiZ9CfxX2tJ5fWfkVNZGY',
     appId: '1:659365929069:ios:d1e8d1a290fe35dece5f64',
     messagingSenderId: '659365929069',
     projectId: 'propertypulse-8d98d',
     storageBucket: 'propertypulse-8d98d.firebasestorage.app',
+    androidClientId: '659365929069-mob22lit0pal1f0vbbhc398pd8in5uiq.apps.googleusercontent.com',
+    iosClientId: '659365929069-mcnalb3h8f54j64joh32qb23kqp9ch50.apps.googleusercontent.com',
     iosBundleId: 'com.example.propertyPulse',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyCf7uiO86n5lydiZ9CfxX2tJ5fWfkVNZGY',
     appId: '1:659365929069:ios:d1e8d1a290fe35dece5f64',
     messagingSenderId: '659365929069',
     projectId: 'propertypulse-8d98d',
     storageBucket: 'propertypulse-8d98d.firebasestorage.app',
+    androidClientId: '659365929069-mob22lit0pal1f0vbbhc398pd8in5uiq.apps.googleusercontent.com',
+    iosClientId: '659365929069-mcnalb3h8f54j64joh32qb23kqp9ch50.apps.googleusercontent.com',
     iosBundleId: 'com.example.propertyPulse',
   );
 

@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'login_screen.dart';
+import 'google_role_screen.dart';
 import '../home/home_screen.dart';
+import '../../services/auth_service.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -12,88 +14,77 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
+      builder: (context, authSnapshot) {
+        if (authSnapshot.hasError) {
           return const Scaffold(
             body: Center(
-              child: Text('Authentication unavailable. Restart the app.'),
+              child: Text('Authentication service unavailable.'),
             ),
           );
         }
 
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (authSnapshot.connectionState ==
+            ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
           );
         }
 
-        final user = snapshot.data;
+        final user = authSnapshot.data;
 
         if (user == null) {
           return const LoginScreen();
         }
 
-        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        return StreamBuilder<
+            DocumentSnapshot<Map<String, dynamic>>>(
+          key: ValueKey(user.uid),
           stream: FirebaseFirestore.instance
               .collection('users')
               .doc(user.uid)
               .snapshots(),
           builder: (context, profileSnapshot) {
             if (profileSnapshot.hasError) {
-              return const ProfileUnavailable(
-                message: 'Unable to load your profile.',
+              return Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Unable to load your profile.'),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () async {
+                          await AuthService().logout();
+                        },
+                        child: const Text('Sign out'),
+                      ),
+                    ],
+                  ),
+                ),
               );
             }
 
-            if (profileSnapshot.connectionState == ConnectionState.waiting) {
+            if (profileSnapshot.connectionState ==
+                ConnectionState.waiting) {
               return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
+                body: Center(
+                  child: CircularProgressIndicator(),
+                ),
               );
             }
 
             final profile = profileSnapshot.data?.data();
 
             if (profile == null) {
-              return const ProfileUnavailable(
-                message:
-                    'Your profile is not ready or registration was incomplete.',
-              );
+              return const GoogleRoleScreen();
             }
 
             return HomeScreen(profile: profile);
           },
         );
       },
-    );
-  }
-}
-
-class ProfileUnavailable extends StatelessWidget {
-  final String message;
-
-  const ProfileUnavailable({super.key, required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.info_outline, size: 48),
-              const SizedBox(height: 16),
-              Text(message, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => FirebaseAuth.instance.signOut(),
-                child: const Text('Sign out'),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

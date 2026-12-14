@@ -19,7 +19,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   bool _hidePassword = true;
 
+  // Email and password login
   Future<void> _login() async {
+    if (_loading) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
@@ -33,6 +35,31 @@ class _LoginScreenState extends State<LoginScreen> {
         const SnackBar(
           content: Text(
             'Unable to sign in. Check your credentials or connection.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  // Google Sign-In
+  Future<void> _loginWithGoogle() async {
+    if (_loading) return;
+
+    setState(() => _loading = true);
+
+    try {
+      await AuthService().signInWithGoogle();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Google Sign-In was cancelled or unsuccessful. Please try again.',
           ),
         ),
       );
@@ -69,7 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       size: 80,
                       color: AppTheme.primary,
                     ),
+
                     const SizedBox(height: 20),
+
                     const Text(
                       'PropertyPulse',
                       textAlign: TextAlign.center,
@@ -79,12 +108,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: AppTheme.dark,
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text(
                       'Find your home. Know its value.',
                       textAlign: TextAlign.center,
                     ),
+
                     const SizedBox(height: 40),
+
                     const Text(
                       'Welcome back',
                       style: TextStyle(
@@ -92,11 +125,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text('Sign in to continue your journey.'),
+
                     const SizedBox(height: 24),
+
+                    // Email field
                     TextFormField(
                       controller: _email,
+                      enabled: !_loading,
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(
                         labelText: 'Email address',
@@ -109,9 +148,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 16),
+
+                    // Password field
                     TextFormField(
                       controller: _password,
+                      enabled: !_loading,
                       obscureText: _hidePassword,
                       decoration: InputDecoration(
                         labelText: 'Password',
@@ -137,7 +180,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 24),
+
+                    // Email login button
                     FilledButton(
                       onPressed: _loading ? null : _login,
                       child: _loading
@@ -148,7 +194,41 @@ class _LoginScreenState extends State<LoginScreen> {
                             )
                           : const Text('Sign in'),
                     ),
+
                     const SizedBox(height: 20),
+
+                    // Divider
+                    const Row(
+                      children: [
+                        Expanded(child: Divider()),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('OR'),
+                        ),
+                        Expanded(child: Divider()),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Google Sign-In button
+                    OutlinedButton.icon(
+                      onPressed: _loading ? null : _loginWithGoogle,
+                      icon: const Icon(Icons.login_rounded),
+                      label: const Text('Continue with Google'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 52),
+                        foregroundColor: AppTheme.primary,
+                        side: const BorderSide(color: AppTheme.primary),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Registration button
                     TextButton(
                       onPressed: _loading
                           ? null
